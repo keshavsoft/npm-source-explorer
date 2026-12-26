@@ -3,220 +3,365 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ecosystem & Repositories · npm-source-explorer</title>
-  <meta name="description" content="A complete guide to the decoupled KeshavSoft ecosystem: npm-repo-resolver, git-sibling-cloner, and npm-source-explorer.">
+  <title>Ecosystem &amp; Repositories · depclone</title>
+  <meta name="description" content="How depclone composes npm-repo-resolver, owner filtering, and git-sibling-cloner to build sibling source workspaces.">
   <style>
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --border: #d0d7de;
+      --border-muted: #eaeef2;
+      --text: #1f2328;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
     body {
-      background-color: #ffffff;
-      color: #1f2328;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       line-height: 1.6;
-      margin: 0;
-      padding: 0;
     }
+
     a {
-      color: #0969da;
+      color: var(--accent);
       text-decoration: none;
     }
+
     a:hover {
       text-decoration: underline;
     }
+
     .header {
-      border-bottom: 1px solid #d0d7de;
-      padding: 16px 24px;
+      border-block-end: 1px solid var(--border);
+      padding-block: 16px;
+      padding-inline: 24px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      max-width: 960px;
-      margin: 0 auto;
+      align-items: safe center;
+      gap: 12px 24px;
+      max-inline-size: 960px;
+      margin-inline: auto;
     }
+
     .header-title {
       font-weight: 700;
       font-size: 1.15rem;
-      color: #1f2328;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .header-title span.badge {
+
+    .header-title .badge {
       background: #ddf4ff;
       border: 1px solid #54aeff;
       border-radius: 12px;
-      padding: 2px 8px;
+      padding-block: 2px;
+      padding-inline: 8px;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #0969da;
+      color: var(--accent);
     }
+
     .header-links {
       display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
       align-items: center;
-      gap: 16px;
+      gap: 8px 16px;
     }
+
     .header-links a {
       font-size: 0.95rem;
-      color: #656d76;
+      color: var(--text-muted);
     }
-    .header-links a:hover, .header-links a.active {
-      color: #0969da;
+
+    .header-links a:hover,
+    .header-links a[aria-current="page"] {
+      color: var(--accent);
       font-weight: 600;
     }
+
     .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 48px 24px 80px;
+      max-inline-size: 920px;
+      margin-inline: auto;
+      padding-block: 48px 80px;
+      padding-inline: 24px;
     }
+
     h1 {
-      font-size: 2.6rem;
+      font-size: clamp(2rem, 1.4rem + 2.5vw, 2.6rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 16px;
-      color: #1f2328;
-      line-height: 1.2;
+      margin-block-end: 16px;
+      color: var(--text);
+      line-height: 1.15;
     }
+
     p.lead {
-      font-size: 1.25rem;
-      color: #656d76;
-      margin-bottom: 36px;
+      font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem);
+      color: var(--text-muted);
+      margin-block-end: 36px;
       line-height: 1.5;
     }
+
     h2 {
-      font-size: 1.65rem;
+      font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.65rem);
       font-weight: 700;
-      margin: 44px 0 16px;
-      color: #1f2328;
-      border-bottom: 1px solid #eaeef2;
-      padding-bottom: 8px;
+      margin-block: 44px 16px;
+      color: var(--text);
+      border-block-end: 1px solid var(--border-muted);
+      padding-block-end: 8px;
     }
-    h3 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin: 28px 0 12px;
-      color: #1f2328;
-    }
+
     p {
-      margin-bottom: 16px;
-      font-size: 1.05rem;
-      color: #1f2328;
+      margin-block-end: 16px;
+      font-size: 1.03rem;
+      color: var(--text);
     }
+
+    ul {
+      margin-block: 0 24px;
+      margin-inline: 24px 0;
+    }
+
+    li {
+      margin-block-end: 8px;
+      font-size: 1rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.92em;
+    }
+
+    :not(pre) > code {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-muted);
+      border-radius: 4px;
+      padding-block: 1px;
+      padding-inline: 5px;
+    }
+
     pre {
-      background: #f6f8fa;
-      border: 1px solid #d0d7de;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 18px 20px;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-family: var(--mono);
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #1f2328;
-      margin: 16px 0 28px;
+      color: var(--text);
+      margin-block: 16px 24px;
     }
-    .pipeline-diagram {
-      background: #f6f8fa;
-      border: 1px solid #d0d7de;
-      border-radius: 12px;
-      padding: 24px;
-      margin: 32px 0 44px;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      overflow-x: auto;
+
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: inherit;
     }
+
     .repo-card {
-      border: 1px solid #d0d7de;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 24px;
-      margin-bottom: 24px;
-      background: #ffffff;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      margin-block-end: 20px;
+      background: var(--bg);
     }
-    .repo-card:hover {
-      border-color: #0969da;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    }
+
     .repo-card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 12px;
+      margin-block-end: 12px;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .repo-card-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
-      color: #1f2328;
+      color: var(--text);
     }
+
+    .repo-card-sub {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
     .repo-card-tag {
       display: inline-block;
-      padding: 3px 10px;
+      padding-block: 3px;
+      padding-inline: 10px;
       border-radius: 20px;
       font-size: 0.78rem;
       font-weight: 600;
     }
+
     .tag-resolver {
       background: #dafbe1;
       color: #1a7f37;
     }
+
     .tag-cloner {
       background: #ddf4ff;
       color: #0969da;
     }
+
     .tag-suite {
       background: #fbefff;
       color: #8250df;
     }
+
     .repo-links {
       display: flex;
-      gap: 14px;
-      margin: 16px 0 8px;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-block-start: 14px;
       font-size: 0.92rem;
       font-weight: 600;
     }
-    .repo-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      margin-block: 24px 36px;
     }
-    .comparison-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 28px 0 36px;
-      font-size: 0.96rem;
+
+    table.comparison-table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
     }
-    .comparison-table th, .comparison-table td {
-      border: 1px solid #d0d7de;
-      padding: 12px 16px;
-      text-align: left;
+
+    table.comparison-table caption {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
-    .comparison-table th {
-      background: #f6f8fa;
+
+    table.comparison-table th,
+    table.comparison-table td {
+      border-block-end: 1px solid var(--border-muted);
+      padding-block: 12px;
+      padding-inline: 16px;
+      text-align: start;
+    }
+
+    table.comparison-table tbody tr:last-child th,
+    table.comparison-table tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    table.comparison-table thead th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+      border-block-end: 1px solid var(--border);
+    }
+
+    table.comparison-table tbody th {
+      background: var(--bg);
       font-weight: 600;
     }
+
+    @container (width < 620px) {
+      table.comparison-table,
+      table.comparison-table thead,
+      table.comparison-table tbody,
+      table.comparison-table tr,
+      table.comparison-table th,
+      table.comparison-table td {
+        display: block;
+      }
+
+      table.comparison-table {
+        border: 0;
+        --col-2: "npm-repo-resolver";
+        --col-3: "git-sibling-cloner";
+        --col-4: "depclone";
+      }
+
+      table.comparison-table thead {
+        display: none;
+      }
+
+      table.comparison-table tr {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-block-end: 12px;
+        overflow: hidden;
+      }
+
+      table.comparison-table tbody th {
+        background: var(--bg-subtle);
+        border-block-end: 1px solid var(--border);
+      }
+
+      table.comparison-table td::before {
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-inline-end: 6px;
+      }
+
+      table.comparison-table td:nth-child(2)::before {
+        content: var(--col-2) ": ";
+      }
+
+      table.comparison-table td:nth-child(3)::before {
+        content: var(--col-3) ": ";
+      }
+
+      table.comparison-table td:nth-child(4)::before {
+        content: var(--col-4) ": ";
+      }
+    }
+
     .badge-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding-block: 2px;
+      padding-inline: 8px;
       border-radius: 12px;
       font-size: 0.78rem;
       font-weight: 600;
-      background: #f6f8fa;
-      border: 1px solid #d0d7de;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
     }
+
     .footer {
-      border-top: 1px solid #d0d7de;
-      padding: 36px 24px;
+      border-block-start: 1px solid var(--border);
+      padding-block: 36px;
+      padding-inline: 24px;
       text-align: center;
-      color: #656d76;
+      color: var(--text-muted);
       font-size: 0.92rem;
-      max-width: 920px;
-      margin: 0 auto;
+      max-inline-size: 920px;
+      margin-inline: auto;
     }
-    .footer a {
-      color: #0969da;
+
+    .footer p:last-child {
+      margin-block-end: 0;
     }
   </style>
 </head>
@@ -224,14 +369,14 @@
 
   <header class="header">
     <div class="header-title">
-      <a href="index.html" style="color: inherit; text-decoration: none;">npm-source-explorer</a>
+      <a href="index.html" style="color: inherit; text-decoration: none;">depclone</a>
       <span class="badge">Ecosystem Hub</span>
     </div>
-    <nav class="header-links">
+    <nav class="header-links" aria-label="Primary navigation">
       <a href="index.html">Overview</a>
-      <a href="repos.html" class="active">Repositories</a>
+      <a href="repos.html" aria-current="page">Repositories</a>
       <a href="https://github.com/keshavsoft/npm-source-explorer/blob/main/STRUCTURE.md" target="_blank" rel="noopener">STRUCTURE.md</a>
-      <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer" target="_blank" rel="noopener">npm</a>
+      <a href="https://www.npmjs.com/package/depclone" target="_blank" rel="noopener">npm</a>
       <a href="https://github.com/keshavsoft/npm-source-explorer" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
@@ -239,228 +384,143 @@
   <main class="container">
     <h1>The Decoupled Ecosystem</h1>
     <p class="lead">
-      A clear look at the three dedicated repositories, how they relate, and how they compose together to discover, resolve, and clone upstream open-source code.
+      How <code>npm-repo-resolver</code>, owner filtering, and <code>git-sibling-cloner</code> combine inside <code>depclone</code> to turn any npm package into a sibling source workspace.
     </p>
 
-    <h2>The Architectural Story: Why Decouple?</h2>
+    <h2>The Pipeline at a Glance</h2>
     <p>
-      Originally, discovering dependency trees and cloning Git repositories were combined in a single package. But examining the pipeline revealed two distinct, powerful responsibilities:
-    </p>
-    <ul>
-      <li><strong>Discovery & Provenance:</strong> Takes a package spec, builds the tree via Arborist in an isolated sandbox, normalizes Git URLs, and produces a verified <strong>Source of Truth</strong> manifest. <em>Zero Git CLI required.</em></li>
-      <li><strong>Workspace Builder:</strong> Takes any list of Git repositories, shallow-clones them as sibling folders, terminates hung child processes with <code>taskkill</code>, and suppresses interactive prompts. <em>Zero npm required.</em></li>
-    </ul>
-
-    <p>
-      By separating them into dedicated micro-repositories, developers can use each tool on its own or orchestrate them seamlessly through the flagship suite.
+      Separating dependency discovery from Git cloning keeps each package small, composable, and easy to read:
     </p>
 
-    <div class="pipeline-diagram">
-┌───────────────────────────────────────────────────────────────────────────────┐
-│                        THE KESHAVSOFT REPOSITORY ECOSYSTEM                    │
-└───────────────────────────────────────────────────────────────────────────────┘
+    <pre><code>Stage 1: resolve.js (npm-repo-resolver)
+  └─ Maps dependency tree &amp; resolves canonical Git remotes
+      │
+      ▼
+Stage 2: filterByOwner.js (default: github.com/keshavsoft/*)
+  └─ Keeps repos for target owner (or all when options.all is true)
+      │
+      ▼
+Stage 3: clone.js (git-sibling-cloner)
+  └─ Shallow-clones selected repositories side-by-side as sibling folders</code></pre>
 
-  1. DISCOVERY & PROVENANCE (The Source of Truth)
-  ┌─────────────────────────────────────────────────────────┐
-  │  npm-repo-resolver                                      │
-  │  • Recursively resolves dependency tree via Arborist    │
-  │  • Normalizes git+https, SSH, and SCP remotes           │
-  │  • Smart owner fallback for monorepo packages           │
-  │  • Zero Git binary dependency                           │
-  └────────────────────────────┬────────────────────────────┘
-                               │
-                               ▼ Produces JSON Manifest
-  ┌─────────────────────────────────────────────────────────┐
-  │  THE SOURCE OF TRUTH (JSON Manifest)                    │
-  │  [ { name, repoUrl, cloneUrl, folder, isInferred } ]    │
-  └────────────────────────────┬────────────────────────────┘
-                               │
-                               ▼ Consumes JSON Manifest
-  2. WORKSPACE BUILDER (Fail-Safe Git Cloning)
-  ┌─────────────────────────────────────────────────────────┐
-  │  git-sibling-cloner                                     │
-  │  • Shallow-clones repositories side-by-side as siblings │
-  │  • 25-second fail-safe timeout                          │
-  │  • Windows process-tree termination (taskkill /pid /T)  │
-  │  • Zero npm coupling (works with ANY git repository)    │
-  └─────────────────────────────────────────────────────────┘
-                               ▲
-                               │
-  3. THE UNIFIED SUITE (All-in-One CLI)
-  ┌─────────────────────────────────────────────────────────┐
-  │  @keshavsoft/npm-source-explorer (V9 Engine)            │
-  │  • Imports: npm-repo-resolver + git-sibling-cloner      │
-  │  • One-command end-to-end developer experience          │
-  │  • npx @keshavsoft/npm-source-explorer &lt;pkg&gt;            │
-  └─────────────────────────────────────────────────────────┘
-    </div>
+    <h2>The 3 Packages</h2>
 
-    <h2>The 3 Repositories</h2>
-
-    <!-- Repo 1: npm-repo-resolver -->
-    <div class="repo-card">
+    <article class="repo-card">
       <div class="repo-card-header">
         <div>
-          <div class="repo-card-title">1. npm-repo-resolver</div>
-          <p style="margin: 4px 0 0; color: #57606a; font-size: 0.95rem;">
-            Dependency Tree & Git Provenance Engine
-          </p>
+          <h3 class="repo-card-title">1. npm-repo-resolver</h3>
+          <p class="repo-card-sub">Dependency Tree &amp; Git Provenance Engine</p>
         </div>
-        <span class="repo-card-tag tag-resolver">The Source of Truth</span>
+        <span class="repo-card-tag tag-resolver">Stage 1 · Resolver</span>
       </div>
-
       <p>
-        Recursively traces any npm package down its entire transitive dependency tree and extracts canonical upstream Git repository remotes. Outputs an immutable, deduplicated JSON manifest without cloning files.
+        Recursively traces an npm package's dependency tree and returns canonical upstream Git repository descriptors without cloning files.
       </p>
-
-      <pre>
-# Quick CLI Usage:
-npx npm-repo-resolver express
-
-# Formatted Table Output:
+      <pre><code>npx npm-repo-resolver express
 npx npm-repo-resolver express --table
-
-# Count Unique Repositories:
-npx npm-repo-resolver express --count
-      </pre>
-
+npx npm-repo-resolver express --count</code></pre>
       <div class="repo-links">
-        <a href="https://www.npmjs.com/package/npm-repo-resolver" target="_blank" rel="noopener">📦 npm Package (v1.0.1)</a>
-        <a href="https://github.com/keshavsoft/npm-repo-resolver" target="_blank" rel="noopener">🐙 GitHub Repository</a>
-        <a href="https://keshavsoft.github.io/npm-repo-resolver/" target="_blank" rel="noopener">🌐 Live Documentation</a>
+        <a href="https://www.npmjs.com/package/npm-repo-resolver" target="_blank" rel="noopener">npm Package</a>
+        <a href="https://github.com/keshavsoft/npm-repo-resolver" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="https://keshavsoft.github.io/npm-repo-resolver/" target="_blank" rel="noopener">Documentation</a>
       </div>
-    </div>
+    </article>
 
-    <!-- Repo 2: git-sibling-cloner -->
-    <div class="repo-card">
+    <article class="repo-card">
       <div class="repo-card-header">
         <div>
-          <div class="repo-card-title">2. git-sibling-cloner</div>
-          <p style="margin: 4px 0 0; color: #57606a; font-size: 0.95rem;">
-            Fail-Safe Sibling Workspace Builder
-          </p>
+          <h3 class="repo-card-title">2. git-sibling-cloner</h3>
+          <p class="repo-card-sub">Fail-Safe Sibling Workspace Builder</p>
         </div>
-        <span class="repo-card-tag tag-cloner">The Builder</span>
+        <span class="repo-card-tag tag-cloner">Stage 3 · Builder</span>
       </div>
-
       <p>
-        Takes any list of Git repositories (from npm, GitHub orgs, Cargo, Python, or internal manifests) and shallow-clones (<code>--depth 1</code>) them side-by-side as siblings. Armed with 25s timeouts and Windows <code>taskkill</code> tree-killing.
+        Takes any list of Git repositories (from JSON or stdin) and shallow-clones (<code>--depth 1</code>) them side by side as sibling folders.
       </p>
-
-      <pre>
-# Quick CLI Usage:
-npx git-sibling-cloner manifest.json ./workspace
-
-# Piped from Standard Input:
-cat manifest.json | npx git-sibling-cloner ./workspace
-      </pre>
-
+      <pre><code>npx git-sibling-cloner manifest.json ./workspace
+cat manifest.json | npx git-sibling-cloner ./workspace</code></pre>
       <div class="repo-links">
-        <a href="https://www.npmjs.com/package/git-sibling-cloner" target="_blank" rel="noopener">📦 npm Package (v1.0.1)</a>
-        <a href="https://github.com/keshavsoft/git-sibling-cloner" target="_blank" rel="noopener">🐙 GitHub Repository</a>
-        <a href="https://keshavsoft.github.io/git-sibling-cloner/" target="_blank" rel="noopener">🌐 Live Documentation</a>
+        <a href="https://www.npmjs.com/package/git-sibling-cloner" target="_blank" rel="noopener">npm Package</a>
+        <a href="https://github.com/keshavsoft/git-sibling-cloner" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="https://keshavsoft.github.io/git-sibling-cloner/" target="_blank" rel="noopener">Documentation</a>
       </div>
-    </div>
+    </article>
 
-    <!-- Repo 3: npm-source-explorer -->
-    <div class="repo-card">
+    <article class="repo-card">
       <div class="repo-card-header">
         <div>
-          <div class="repo-card-title">3. @keshavsoft/npm-source-explorer</div>
-          <p style="margin: 4px 0 0; color: #57606a; font-size: 0.95rem;">
-            Flagship Suite & Orchestrator (V9)
-          </p>
+          <h3 class="repo-card-title">3. depclone</h3>
+          <p class="repo-card-sub">V10 Orchestrator with Owner Filtering (aliases: <code>npm-source-explorer</code>, <code>nsex</code>)</p>
         </div>
-        <span class="repo-card-tag tag-suite">The Suite</span>
+        <span class="repo-card-tag tag-suite">All-in-One CLI</span>
       </div>
-
       <p>
-        The flagship developer tool that orchestrates both <code>npm-repo-resolver</code> and <code>git-sibling-cloner</code> in a single seamless command. Turns any package into a peer-to-peer sibling workspace ready for code auditing in your editor.
+        Connects <code>resolve.js</code>, <code>filterByOwner.js</code>, and <code>clone.js</code> into a single command and ESM library API. Running <code>npx depclone depclone</code> clones the ecosystem right alongside itself:
       </p>
-
-      <pre>
-# One-Command Full Exploration:
-npx @keshavsoft/npm-source-explorer express
-
-# Custom Workspace Folder:
-npx @keshavsoft/npm-source-explorer react ./react-sources
-      </pre>
-
+      <pre><code>builder/
+├── depclone/
+├── npm-repo-resolver/
+├── git-sibling-cloner/
+├── npm-repo-resolver-git/
+└── npm-repo-resolver-names/</code></pre>
       <div class="repo-links">
-        <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer" target="_blank" rel="noopener">📦 npm Package (v1.9.0)</a>
-        <a href="https://github.com/keshavsoft/npm-source-explorer" target="_blank" rel="noopener">🐙 GitHub Repository</a>
-        <a href="https://keshavsoft.github.io/npm-source-explorer/">🌐 Live Documentation</a>
+        <a href="https://www.npmjs.com/package/depclone" target="_blank" rel="noopener">npm Package (v1.10.1)</a>
+        <a href="https://github.com/keshavsoft/npm-source-explorer" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="index.html">Overview</a>
       </div>
-    </div>
+    </article>
 
     <h2>Side-by-Side Comparison</h2>
 
-    <table class="comparison-table">
-      <thead>
-        <tr>
-          <th>Attribute</th>
-          <th>npm-repo-resolver</th>
-          <th>git-sibling-cloner</th>
-          <th>npm-source-explorer</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Primary Role</strong></td>
-          <td>Dependency discovery & Git provenance</td>
-          <td>Shallow workspace cloner</td>
-          <td>All-in-one suite orchestrator</td>
-        </tr>
-        <tr>
-          <td><strong>Input</strong></td>
-          <td>Package spec (e.g. <code>express</code>)</td>
-          <td>JSON repo manifest or stdin</td>
-          <td>Package spec (e.g. <code>express</code>)</td>
-        </tr>
-        <tr>
-          <td><strong>Output</strong></td>
-          <td>JSON Source of Truth stream / table</td>
-          <td>Cloned sibling folders on disk</td>
-          <td>Cloned sibling folders on disk</td>
-        </tr>
-        <tr>
-          <td><strong>Requires Git?</strong></td>
-          <td><span class="badge-pill">No (Zero Git)</span></td>
-          <td><span class="badge-pill">Yes</span></td>
-          <td><span class="badge-pill">Yes</span></td>
-        </tr>
-        <tr>
-          <td><strong>Requires npm?</strong></td>
-          <td><span class="badge-pill">Yes (Arborist)</span></td>
-          <td><span class="badge-pill">No (Zero npm)</span></td>
-          <td><span class="badge-pill">Yes</span></td>
-        </tr>
-        <tr>
-          <td><strong>Best For</strong></td>
-          <td>Auditing, SBOMs, dry-runs, CI checks</td>
-          <td>Cloning GitHub orgs, Cargo, multi-repos</td>
-          <td>Fast single-command auditing</td>
-        </tr>
-      </tbody>
-    </table>
+    <div tabindex="0" role="region" aria-labelledby="eco-comparison-caption" class="table-wrapper">
+      <table class="comparison-table">
+        <caption id="eco-comparison-caption">Comparison of npm-repo-resolver, git-sibling-cloner, and depclone</caption>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>npm-repo-resolver</th>
+            <th>git-sibling-cloner</th>
+            <th>depclone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Primary Role</th>
+            <td>Dependency discovery &amp; Git provenance</td>
+            <td>Shallow sibling cloner</td>
+            <td>3-stage orchestrator + owner filter</td>
+          </tr>
+          <tr>
+            <th>Input</th>
+            <td>Package spec (e.g. <code>express</code>)</td>
+            <td>JSON manifest or stdin</td>
+            <td>Package spec (e.g. <code>depclone</code>)</td>
+          </tr>
+          <tr>
+            <th>Output</th>
+            <td>JSON manifest / table</td>
+            <td>Cloned sibling folders</td>
+            <td>Filtered cloned sibling folders</td>
+          </tr>
+          <tr>
+            <th>Requires Git?</th>
+            <td><span class="badge-pill">No</span></td>
+            <td><span class="badge-pill">Yes</span></td>
+            <td><span class="badge-pill">Yes</span></td>
+          </tr>
+          <tr>
+            <th>Requires npm?</th>
+            <td><span class="badge-pill">Yes</span></td>
+            <td><span class="badge-pill">No</span></td>
+            <td><span class="badge-pill">Yes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    <h2>The UNIX Pipe Story</h2>
-    <p>
-      Because <code>npm-repo-resolver</code> writes its progress to <code>stderr</code> and pure JSON to <code>stdout</code>, and <code>git-sibling-cloner</code> reads from <code>stdin</code>, you can pipe them directly across your terminal:
-    </p>
-
-    <pre>
-# Composing the two independent micro-tools via UNIX pipes:
-npx npm-repo-resolver express | npx git-sibling-cloner ./my-sources
-    </pre>
-
-    <p>
-      Or run the flagship all-in-one command:
-    </p>
-
-    <pre>
-npx @keshavsoft/npm-source-explorer express
-    </pre>
+    <h2>UNIX Pipe Composability</h2>
+    <p>You can also compose the underlying packages directly via stdin/stdout:</p>
+    <pre><code>npx npm-repo-resolver express | npx git-sibling-cloner ./my-sources</code></pre>
   </main>
 
   <footer class="footer">
@@ -468,15 +528,14 @@ npx @keshavsoft/npm-source-explorer express
       Released under the <a href="https://github.com/keshavsoft/npm-source-explorer/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.
       Created by <a href="https://github.com/keshavsoft" target="_blank" rel="noopener">KeshavSoft</a>.
     </p>
-    <p style="margin-top: 8px; font-size: 0.85rem;">
-      <a href="index.html">Overview</a> •
-      <a href="repos.html">Repositories Guide</a> •
-      <a href="https://www.npmjs.com/package/npm-repo-resolver" target="_blank" rel="noopener">npm-repo-resolver</a> •
-      <a href="https://www.npmjs.com/package/git-sibling-cloner" target="_blank" rel="noopener">git-sibling-cloner</a> •
-      <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer" target="_blank" rel="noopener">npm-source-explorer</a>
+    <p style="margin-block-start: 8px; font-size: 0.85rem;">
+      <a href="index.html">Overview</a> ·
+      <a href="repos.html">Repositories</a> ·
+      <a href="https://www.npmjs.com/package/npm-repo-resolver" target="_blank" rel="noopener">npm-repo-resolver</a> ·
+      <a href="https://www.npmjs.com/package/git-sibling-cloner" target="_blank" rel="noopener">git-sibling-cloner</a> ·
+      <a href="https://www.npmjs.com/package/depclone" target="_blank" rel="noopener">depclone</a>
     </p>
   </footer>
 
 </body>
 </html>
-

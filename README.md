@@ -1,251 +1,161 @@
-# @keshavsoft/npm-source-explorer
+# depclone
 
 <p align="center">
-  <strong>Download and shallow-clone all authentic upstream Git repositories behind any npm package as sibling folders in your workspace.</strong>
+  <strong>Discover, filter, and shallow-clone the upstream Git repositories behind any npm package as sibling folders in your workspace.</strong>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer"><img src="https://img.shields.io/npm/v/@keshavsoft/npm-source-explorer.svg?style=flat-square&color=cb3837" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer"><img src="https://img.shields.io/npm/dm/@keshavsoft/npm-source-explorer.svg?style=flat-square&color=blue" alt="npm downloads" /></a>
+  <a href="https://www.npmjs.com/package/depclone"><img src="https://img.shields.io/npm/v/depclone.svg?style=flat-square&color=cb3837" alt="npm version" /></a>
   <a href="https://github.com/keshavsoft/npm-source-explorer"><img src="https://img.shields.io/github/stars/keshavsoft/npm-source-explorer.svg?style=flat-square&logo=github" alt="GitHub stars" /></a>
-  <a href="https://github.com/keshavsoft/npm-source-explorer/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@keshavsoft/npm-source-explorer.svg?style=flat-square" alt="license" /></a>
-  <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/@keshavsoft/npm-source-explorer.svg?style=flat-square" alt="node version" /></a>
+  <a href="https://github.com/keshavsoft/npm-source-explorer/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/depclone.svg?style=flat-square" alt="license" /></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/depclone.svg?style=flat-square" alt="node version" /></a>
 </p>
 
 <p align="center">
-  <a href="https://keshavsoft.github.io/npm-source-explorer/">🌐 <strong>Documentation Website</strong></a> •
-  <a href="https://www.npmjs.com/package/@keshavsoft/npm-source-explorer">📦 <strong>View on npm</strong></a> •
-  <a href="https://github.com/keshavsoft/npm-source-explorer">🐙 <strong>GitHub Repository</strong></a> •
-  <a href="https://github.com/keshavsoft/npm-source-explorer/blob/main/STRUCTURE.md">📖 <strong>Architecture & Decoupling</strong></a> •
-  <a href="https://github.com/keshavsoft/npm-source-explorer/issues">🐛 <strong>Report Issue</strong></a> •
-  <a href="#quick-start">🚀 <strong>Quick Start</strong></a>
+  <a href="https://keshavsoft.github.io/npm-source-explorer/">Documentation</a> •
+  <a href="https://www.npmjs.com/package/depclone">npm</a> •
+  <a href="https://github.com/keshavsoft/npm-source-explorer">GitHub</a> •
+  <a href="./STRUCTURE.md">Architecture</a> •
+  <a href="#quick-start">Quick Start</a>
 </p>
 
 ---
 
-## The Story: Why We Built This
+## The Story: From `node_modules` to Authentic Sibling Repos
 
-### The `node_modules` Illusion
+Opening `node_modules` only shows published artifacts: bundled/minified code, missing tests, and zero commit history. Studying a real ecosystem means cloning its upstream repositories side by side.
 
-When inspecting, auditing, or learning from an open-source npm library, **opening `node_modules` is painful**:
-- **Artifacts, Not Source:** Code inside `node_modules` is bundled, minified, transpiled, and stripped of inline documentation.
-- **Missing Vital Context:** Test suites, benchmarks, documentation files, and original directory structures are excluded during package publish.
-- **Zero Commit History:** You cannot run `git log`, `git blame`, or inspect pull requests to understand *why* an architectural choice was made.
-- **The Browser Tab Nightmare:** To actually study the source of an ecosystem, developers manually search GitHub for 15+ individual repositories, locate their clone URLs, and run manual `git clone` commands one by one.
-
-### The Vision: Authentic Source, Side-by-Side
-
-**What developers truly want is the real source code.**
-
-`npm-source-explorer` turns any package name into a complete, authentic, side-by-side Git workspace with a single command:
+`depclone` turns one package name into a ready-to-explore workspace of sibling Git repositories:
 
 ```bash
-npx @keshavsoft/npm-source-explorer express
+npx depclone depclone
 ```
 
-In seconds, your workspace transforms:
+Your workspace becomes:
 
-```
-┌───────────────────────────────────┐       ┌───────────────────────────────────┐
-│     The node_modules Illusion     │       │     Authentic Sibling Reality     │
-│   (Minified, opaque, no tests)    │  ───► │  (Full Git histories, side-by-side)│
-└───────────────────────────────────┘       └───────────────────────────────────┘
-                                                           │
-        my-workspace/                                      │
-        ├── express/          ◄── Authentic upstream repo with tests & git history
-        ├── accepts/          ◄── Sibling dependency repo
-        ├── body-parser/      ◄── Sibling dependency repo
-        ├── cookie/           ◄── Sibling dependency repo
-        ├── finalhandler/     ◄── Sibling dependency repo
-        ├── send/             ◄── Sibling dependency repo
-        └── qs/               ◄── Sibling dependency repo
+```text
+builder/
+├── depclone/                  ◄── Root orchestrator repo
+├── npm-repo-resolver/         ◄── Dependency tree & Git provenance resolver
+├── git-sibling-cloner/        ◄── Shallow sibling cloner
+├── npm-repo-resolver-git/     ◄── Git URL helper repo
+└── npm-repo-resolver-names/   ◄── Package naming helper repo
 ```
 
-Open your folder in VS Code (`code .`), and you can instantly search across the unminified code, step through breakpoints, and explore the authentic craftsmanship of every package involved!
+Open the folder in VS Code (`code .`) to search, read, and debug across the real source code and full Git history.
 
 ---
 
 ## Quick Start
 
-No installation required. Run directly with `npx`:
+Run directly with `npx` (also available via the `npm-source-explorer` and `nsex` bin aliases):
 
 ```bash
-# 1. Create and enter your audit workspace
-mkdir audit-express && cd audit-express
+# Clone into the current directory
+mkdir builder && cd builder
+npx depclone depclone
 
-# 2. Shallow-clone all upstream source repositories
-npx @keshavsoft/npm-source-explorer express
-```
+# Clone into a specific destination folder
+npx depclone express ./express-sources
 
-You can also target a custom directory:
-
-```bash
-npx @keshavsoft/npm-source-explorer react ./react-ecosystem
-```
-
----
-
-## Live Terminal Output
-
-Real-time progress shows the 4-act progression, package count, exact start timestamps, and elapsed clone durations:
-
-```
-$ npx @keshavsoft/npm-source-explorer json-renderers
-
-🔍 Exploring dependencies for "json-renderers"...
-📦 Found 26 packages (14 unique Git repositories).
-
-  [1/14] json-renderers (started 21:10:01)... ✔ cloned in 1.8s
-  [2/14] json-renderers-build (started 21:10:03)... ✔ cloned in 1.4s
-  [3/14] json-to-spec (started 21:10:05)... ✔ cloned in 1.2s
-  [4/14] json-transformer-funcs (started 21:10:07)... ✔ cloned in 1.5s (inferred from owner)
-  ...
-
-✨ Finished in 16.4s!
-📁 Destination: ./
-📊 Cloned: 14 | Skipped: 0 | Failed/Timed Out: 0
+# Check CLI help or version
+npx depclone --help
+npx depclone --version
 ```
 
 ---
 
-## How It Works: The 4-Act Story Engine
+## How It Works: The V10 3-Stage Story
 
-Under the hood, `npm-source-explorer` operates as a disciplined, 4-act narrative pipeline:
+The V10 engine in [`src/v10/`](./src/v10/) splits the pipeline into three small, readable stages:
 
-```
-┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
-│     Act 1       │      │     Act 2       │      │     Act 3       │
-│ The Gatekeeper  │ ───► │The Cartographer │ ───► │  The Detective  │
-│(Validate Target)│      │(Map Tree via    │      │(Git Provenance &│
-│                 │      │   Arborist)     │      │   Deduplicate)  │
-└─────────────────┘      └─────────────────┘      └────────┬────────┘
-                                                           │
-                                                           ▼
-                                            ┌─────────────────────────────┐
-                                            │     SOURCE OF TRUTH         │
-                                            │  (Canonical Git Manifest)   │
-                                            └──────────────┬──────────────┘
-                                                           │
-                                                           ▼
-                                                  ┌─────────────────┐
-                                                  │     Act 4       │
-                                                  │   The Builder   │
-                                                  │(Shallow Sibling │
-                                                  │    Cloning)     │
-                                                  └─────────────────┘
+```text
+┌───────────────────────────┐      ┌───────────────────────────┐      ┌───────────────────────────┐
+│ Stage 1: resolve.js       │      │ Stage 2: filterByOwner.js │      │ Stage 3: clone.js         │
+│ The Resolver              │ ───► │ The Owner Filter          │ ───► │ The Builder               │
+│ (npm-repo-resolver)       │      │ (default: keshavsoft)     │      │ (git-sibling-cloner)      │
+│ Discover dependency repos │      │ Keep target owner repos   │      │ Shallow-clone as siblings │
+└───────────────────────────┘      └───────────────────────────┘      └───────────────────────────┘
 ```
 
-1. **Act 1: The Gatekeeper (Powered by [`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver))**  
-   Validates the package specification, parses scopes (`@keshavsoft/pkg`), and establishes root package identity.
-2. **Act 2: The Cartographer (Powered by [`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver))**  
-   Spins up an ephemeral, isolated workspace in `os.tmpdir()` and uses `@npmcli/arborist` to compute the transitive dependency tree without executing install scripts.
-3. **Act 3: The Detective (Powered by [`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver))**  
-   Traces each dependency's authentic Git URL, canonicalizes formats (`git+https`, SCP, SSH) into HTTPS remotes, applies **Smart Owner Fallback** for monorepo packages, deduplicates, and outputs the **Source of Truth** manifest.
-4. **Act 4: The Builder (Powered by [`git-sibling-cloner`](https://github.com/keshavsoft/git-sibling-cloner))**  
-   Takes the Source of Truth manifest and executes `git clone --depth 1` side-by-side as siblings. Armed with a 25-second fail-safe timeout, credential prompt suppression (`GIT_TERMINAL_PROMPT=0`), and cross-platform process tree termination (`taskkill /pid /T /F` on Windows) so hung helper processes never freeze your terminal.
+1. **Stage 1 — Resolve (`src/v10/resolve.js`)**: Calls [`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver) to map the transitive dependency tree and resolve canonical Git URLs, forwarding progress events as chapters 1–3.
+2. **Stage 2 — Filter (`src/v10/filterByOwner.js`)**: Filters the discovered repositories by GitHub owner (default: `keshavsoft`), or keeps all repositories when `options.all` is `true`.
+3. **Stage 3 — Clone (`src/v10/clone.js`)**: Calls [`git-sibling-cloner`](https://github.com/keshavsoft/git-sibling-cloner) to shallow-clone (`git clone --depth 1`) the selected repositories side by side, forwarding progress events as chapter 4 and `completed`.
 
 ---
 
-## Programmatic Library API (ESM)
-
-Use the engine directly inside Node.js tools, audit scripts, or CI/CD pipelines:
+## Programmatic API (ESM)
 
 ```javascript
-import { explore } from "@keshavsoft/npm-source-explorer";
+import { explore } from "depclone";
 
-const summary = await explore("express", "./sources", {
+// Default: clones github.com/keshavsoft/* repositories
+const summary = await explore("depclone", "./builder", {
   timeoutMs: 25000,
   onProgress: (event) => {
     if (event.stage === "resolved") {
-      console.log(`Discovered ${event.totalPackages} packages across ${event.uniqueCount} repositories.`);
-    } else if (event.stage === "cloning-finish" && event.status === "cloned") {
-      console.log(`Cloned [${event.index}/${event.total}] ${event.name} in ${(event.durationMs / 1000).toFixed(1)}s`);
+      console.log(`Found ${event.totalPackages} packages (${event.uniqueCount} unique repos).`);
+    } else if (event.stage === "cloning-finish") {
+      console.log(`[${event.index}/${event.total}] ${event.name}: ${event.status}`);
     }
   }
 });
 
-console.log(`Successfully prepared ${summary.clonedCount} sibling repositories in ${summary.destination}!`);
+// Clone repositories for a different GitHub owner
+await explore("express", "./express-sources", { owner: "expressjs" });
+
+// Clone every discovered repository regardless of owner
+await explore("express", "./all-sources", { all: true });
 ```
+
+### Options
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `owner` | `string` | `"keshavsoft"` | Only clone repositories matching `github.com/<owner>/`. |
+| `all` | `boolean` | `false` | When `true`, disables owner filtering and clones all discovered repositories. |
+| `timeoutMs` | `number` | `25000` | Per-repository clone timeout passed through to `git-sibling-cloner`. |
+| `onProgress` | `function` | no-op | Callback receiving chapter/stage progress events across all stages. |
+
+### Exports
+
+- Default & root (`"depclone"`): `src/index.js` → re-exports `src/v10/index.js` (`explore`, `resolveDependencyRepos`, `cloneSiblings`, `default`)
+- Subpath exports: `"depclone/v10"`, `"depclone/v9"`, `"depclone/v8"`
 
 ---
 
-## Architecture & The Decoupling Roadmap
+## Ecosystem & Composability
 
-The boundary between **Acts 1–3** (Tree Discovery & Git Provenance) and **Act 4** (Workspace Cloning) is mediated by a strict, immutable JSON data contract:
+| Package | Role |
+| :--- | :--- |
+| [`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver) | Discovers recursive npm trees and resolves canonical Git remotes. |
+| [`git-sibling-cloner`](https://github.com/keshavsoft/git-sibling-cloner) | Shallow-clones a repository manifest into sibling folders. |
+| `depclone` | Unified orchestrator adding owner filtering and story-driven progress output. |
 
-```json
-[
-  {
-    "name": "express",
-    "version": "4.18.2",
-    "repoUrl": "https://github.com/expressjs/express",
-    "cloneUrl": "https://github.com/expressjs/express.git",
-    "folder": "express",
-    "isInferred": false
-  }
-]
+You can also compose the underlying packages directly:
+
+```bash
+npx npm-repo-resolver express | npx git-sibling-cloner ./sources
 ```
 
-### The Decoupled Architecture (V9)
-
-To honor the UNIX philosophy ("do one thing and do it well"), the core engine has been decoupled into two dedicated packages:
-
-| Module / Package | Responsibility | Documentation | Package |
-| :--- | :--- | :--- | :--- |
-| **[`npm-repo-resolver`](https://github.com/keshavsoft/npm-repo-resolver)** | Discovers recursive npm trees & canonical Git remotes (The Source of Truth). | [Docs](https://keshavsoft.github.io/npm-repo-resolver/) | [npm](https://www.npmjs.com/package/npm-repo-resolver) |
-| **[`git-sibling-cloner`](https://github.com/keshavsoft/git-sibling-cloner)** | Shallow-clones any list of Git repositories into sibling folders with fail-safes. | [Docs](https://keshavsoft.github.io/git-sibling-cloner/) | [npm](https://www.npmjs.com/package/git-sibling-cloner) |
-
-This decoupling allows developers to:
-1. **Audit & Dry-Run:** Generate a clean Git provenance manifest without downloading gigabytes of source code.
-2. **Reuse the Cloner:** Use the sibling cloner with any repository manifest (GitHub organizations, internal repos, Cargo/Go modules).
-3. **Compose with Pipes:**
-   ```bash
-   npx npm-repo-resolver express | npx git-sibling-cloner ./sources
-   ```
-4. **All-in-One CLI:** `@keshavsoft/npm-source-explorer` remains the flagship, unified experience orchestrating both modules.
-
-See [`STRUCTURE.md`](./STRUCTURE.md) for the complete architectural breakdown and design contracts.
+See [`STRUCTURE.md`](./STRUCTURE.md) for the full module layout.
 
 ---
 
 ## Requirements
 
-- **Node.js**: `>=20.0.0`
+- **Node.js**: `>=20`
 - **npm**: Installed and in `PATH`
 - **Git**: Installed and in `PATH`
 
----
-
-## Development & Testing
+## Development
 
 ```bash
-# Clone the repository
-git clone https://github.com/keshavsoft/npm-source-explorer.git
-cd npm-source-explorer
-
-# Install dependencies
 npm install
-
-# Run unit tests
-npm test
-
-# Run syntax checks
 npm run check
+npm test
 ```
-
----
-
-## Links & Ecosystem
-
-- 🌐 **Documentation Website**: [keshavsoft.github.io/npm-source-explorer](https://keshavsoft.github.io/npm-source-explorer/)
-- 📦 **npm Package**: [@keshavsoft/npm-source-explorer on npm](https://www.npmjs.com/package/@keshavsoft/npm-source-explorer)
-- 🐙 **GitHub Repository**: [keshavsoft/npm-source-explorer on GitHub](https://github.com/keshavsoft/npm-source-explorer)
-- 📖 **Architecture Guide**: [`STRUCTURE.md`](./STRUCTURE.md)
-- 🐛 **Issue Tracker**: [GitHub Issues](https://github.com/keshavsoft/npm-source-explorer/issues)
-
----
 
 ## License
 
-This project is licensed under the [MIT License](https://github.com/keshavsoft/npm-source-explorer/blob/main/LICENSE).  
-Copyright © 2026 [KeshavSoft](https://github.com/keshavsoft).
+[MIT](./LICENSE) © 2026 [KeshavSoft](https://github.com/keshavsoft)

@@ -1,6 +1,6 @@
 {
   "name": "depclone",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "description": "Download and clone all upstream Git repositories behind any npm package as sibling folders in your workspace.",
   "type": "module",
   "main": "./src/index.js",
