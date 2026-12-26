@@ -12,7 +12,7 @@ import { resolveDependencyRepos } from "npm-repo-resolver";
 import { cloneSiblings } from "git-sibling-cloner";
 
 export async function explore(packageSpec, destinationDirectory = process.cwd(), options = {}) {
-  const onProgress = typeof options.onProgress === "function" ? options.onProgress : () => {};
+  const onProgress = typeof options.onProgress === "function" ? options.onProgress : () => { };
 
   // Stage 1: The Resolver (npm-repo-resolver)
   // Recursively discover dependencies and build canonical Source of Truth

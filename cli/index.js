@@ -2,7 +2,7 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
-import { explore } from "../src/v9/index.js";
+import { explore } from "../src/v10/index.js";
 
 const packageJson = JSON.parse(
   await fs.readFile(new URL("../package.json", import.meta.url), "utf8")
@@ -10,18 +10,18 @@ const packageJson = JSON.parse(
 const VERSION = packageJson.version;
 
 function help() {
-  console.log(`npm-source-explorer v${VERSION}
+  console.log(`depclone v${VERSION}
 
 The Story:
   Discover, map, and download all upstream Git repositories behind any npm package
   as clean sibling folders right in your workspace.
 
 Usage:
-  npx @keshavsoft/npm-source-explorer <package-name> [destination-folder]
+  npx depclone <package-name> [destination-folder]
 
 Examples:
-  npx @keshavsoft/npm-source-explorer json-renderers
-  npx @keshavsoft/npm-source-explorer express ./express-sources
+  npx depclone json-renderers
+  npx depclone express ./express-sources
 `);
 }
 
